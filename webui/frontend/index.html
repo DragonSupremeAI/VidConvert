@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VidConvert</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="23 7 16 12 23 17 23 7"/>
+        <rect x="1" y="5" width="15" height="14" rx="2"/>
+      </svg>
+      VidConvert
+    </div>
+    <div class="stat-pills">
+      <div class="pill" id="pill-gpu">
+        <span class="dot"></span>
+        <span id="gpu-label">GPU: —</span>
+      </div>
+      <div class="pill" id="pill-cpu">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>
+          <line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/>
+          <line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+          <line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/>
+          <line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>
+        </svg>
+        <span id="cpu-label">CPU —%</span>
+      </div>
+      <div class="pill" id="pill-disk">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        <span id="disk-label">Disk —</span>
+      </div>
+      <div class="pill" id="pill-jobs">
+        <span class="dot"></span>
+        <span id="jobs-label">0 active</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Sidebar -->
+    <aside>
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" data-tab="add">Add Videos</button>
+        <button class="tab-btn" data-tab="settings">Settings</button>
+      </div>
+
+      <!-- Add tab -->
+      <div class="tab-panel active" id="tab-add">
+        <!-- Drop zone -->
+        <div id="drop-zone">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p>Drop video files here</p>
+          <small>or click to upload</small>
+          <input type="file" id="file-input" multiple accept="video/*" style="display:none">
+        </div>
+
+        <hr class="divider">
+
+        <!-- Server browser -->
+        <div style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">
+          Server Browser
+        </div>
+        <div class="browser-path" id="browser-path">/data/input</div>
+        <div class="browser-list" id="browser-list">
+          <div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Loading…</div>
+        </div>
+
+        <button class="btn" id="add-selected-btn" disabled>
+          Add Selected to Queue
+        </button>
+      </div>
+
+      <!-- Settings tab -->
+      <div class="tab-panel" id="tab-settings">
+        <div class="setting-group">
+          <label>Codec</label>
+          <select id="s-codec">
+            <option value="hevc">H.265 / HEVC — Best compatibility</option>
+            <option value="av1">AV1 — Maximum compression</option>
+            <option value="copy">Copy (remux only)</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label>Quality</label>
+          <select id="s-quality">
+            <option value="lossless">Lossless — Very conservative (largest)</option>
+            <option value="high">High — Excellent quality</option>
+            <option value="balanced" selected>Balanced — Great quality/size ratio</option>
+            <option value="compact">Compact — More aggressive</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label>Output Directory</label>
+          <input type="text" id="s-output-dir" value="/data/output" placeholder="/data/output">
+        </div>
+
+        <div class="setting-group">
+          <label>Parallel Workers</label>
+          <input type="number" id="s-workers" value="2" min="1" max="16">
+        </div>
+
+        <div class="setting-group">
+          <div class="toggle-row">
+            <label style="text-transform:none;letter-spacing:0">Use GPU (NVENC) if available</label>
+            <label class="toggle">
+              <input type="checkbox" id="s-gpu" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div style="font-size:12px;color:var(--muted)">
+          <strong style="color:var(--text)">Quality guide:</strong><br>
+          Balanced = same visual quality as H.264 CRF 23, typically 40-60% smaller file.
+          Already-efficient sources (H.265/AV1) are remuxed without re-encoding.
+        </div>
+
+        <button class="btn primary" id="save-settings-btn">Apply Settings</button>
+      </div>
+    </aside>
+
+    <!-- Queue -->
+    <section class="queue-area">
+      <div class="queue-header">
+        <h2>Queue</h2>
+        <span class="badge" id="queue-badge">0</span>
+        <div class="queue-actions">
+          <button class="btn" id="clear-done-btn">Clear Done</button>
+          <button class="btn danger" id="cancel-all-btn">Cancel All</button>
+        </div>
+      </div>
+
+      <div class="queue-list" id="queue-list">
+        <div class="empty-state" id="empty-state">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          <p>No jobs yet — add some videos from the sidebar</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
